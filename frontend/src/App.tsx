@@ -6,6 +6,7 @@ import VerifyEmailPage from "./pages/VerifyEmailPage";
 import ResendVerificationPage from "./pages/ResendVerificationPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import AppLayout from "./components/layout/AppLayout";
 
 function App() {
   return (
@@ -21,11 +22,13 @@ function App() {
 
       {/* Protected application pages */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<div>Dashboard Page</div>} />
-        <Route path="/applications" element={<div>Applications Page</div>} />
-        <Route path="/interviews" element={<div>Interviews Page</div>} />
-        <Route path="/notes" element={<div>Notes Page</div>} />
-        <Route path="/profile" element={<div>Profile Page</div>} />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+          <Route path="/applications" element={<div>Applications Page</div>} />
+          <Route path="/interviews" element={<div>Interviews Page</div>} />
+          <Route path="/notes" element={<div>Notes Page</div>} />
+          <Route path="/profile" element={<div>Profile Page</div>} />
+        </Route>
       </Route>
 
       {/* Unknown routes */}

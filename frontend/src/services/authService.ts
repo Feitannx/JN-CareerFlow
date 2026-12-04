@@ -45,7 +45,21 @@ export const refreshAccessToken = async (refresh: string) => {
   return response.data;
 };
 
-export const logoutUser = async (refresh: string) => {
-  const response = await api.post("/accounts/logout/", { refresh });
-  return response.data;
+export const logoutUser = async () => {
+  const refreshToken = sessionStorage.getItem("refreshToken");
+
+  try {
+    if (refreshToken) {
+      await api.post("/accounts/logout/", {
+        refresh: refreshToken,
+      });
+    }
+  } finally {
+    // Always clear local tokens, even if the logout request fails.
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
+
+    // Redirect to the login page.
+    window.location.assign("/login");
+  }
 };
