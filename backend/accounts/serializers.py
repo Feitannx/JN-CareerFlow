@@ -3,6 +3,7 @@ from rest_framework import serializers
 from .models import User
 
 
+
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
@@ -40,6 +41,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         user = User.objects.create_user(
             password=password,
+            is_active=False,
             **validated_data
         )
 

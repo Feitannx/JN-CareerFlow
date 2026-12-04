@@ -1,0 +1,33 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import ResendVerificationPage from "./pages/ResendVerificationPage";
+
+function App() {
+  return (
+    <Routes>
+      {/* Default route */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
+      {/* Authentication pages */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/resend-verification" element={<ResendVerificationPage />} />
+
+      {/* Main application placeholders */}
+      <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+      <Route path="/applications" element={<div>Applications Page</div>} />
+      <Route path="/interviews" element={<div>Interviews Page</div>} />
+      <Route path="/notes" element={<div>Notes Page</div>} />
+      <Route path="/profile" element={<div>Profile Page</div>} />
+
+      {/* Unknown routes */}
+      <Route path="*" element={<div>404 - Page Not Found</div>} />
+    </Routes>
+  );
+}
+
+export default App;

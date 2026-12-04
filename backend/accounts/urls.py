@@ -5,7 +5,13 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenBlacklistView,
 )
-from .views import RegisterView, UserProfileView
+
+from .views import (
+    RegisterView,
+    UserProfileView,
+    VerifyEmailView,
+    ResendVerificationEmailView,
+)
 
 
 urlpatterns = [
@@ -14,6 +20,20 @@ urlpatterns = [
         "register/",
         RegisterView.as_view(),
         name="register"
+    ),
+
+    # Email verification
+    path(
+        "verify-email/",
+        VerifyEmailView.as_view(),
+        name="verify-email"
+    ),
+
+    # Email resend verification
+    path(
+        "resend-verification/",
+        ResendVerificationEmailView.as_view(),
+        name="resend-verification",
     ),
 
     # User login
