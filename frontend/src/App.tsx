@@ -5,6 +5,8 @@ import RegisterPage from "./pages/RegisterPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import ResendVerificationPage from "./pages/ResendVerificationPage";
 
+import ProtectedRoute from "./components/ProtectedRoute";
+
 function App() {
   return (
     <Routes>
@@ -17,12 +19,14 @@ function App() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/resend-verification" element={<ResendVerificationPage />} />
 
-      {/* Main application placeholders */}
-      <Route path="/dashboard" element={<div>Dashboard Page</div>} />
-      <Route path="/applications" element={<div>Applications Page</div>} />
-      <Route path="/interviews" element={<div>Interviews Page</div>} />
-      <Route path="/notes" element={<div>Notes Page</div>} />
-      <Route path="/profile" element={<div>Profile Page</div>} />
+      {/* Protected application pages */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+        <Route path="/applications" element={<div>Applications Page</div>} />
+        <Route path="/interviews" element={<div>Interviews Page</div>} />
+        <Route path="/notes" element={<div>Notes Page</div>} />
+        <Route path="/profile" element={<div>Profile Page</div>} />
+      </Route>
 
       {/* Unknown routes */}
       <Route path="*" element={<div>404 - Page Not Found</div>} />
