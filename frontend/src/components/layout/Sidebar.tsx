@@ -9,7 +9,7 @@ import {
   LogOut,
 } from "lucide-react";
 
-import "./Sidebar.css";
+import "../../styles/Sidebar.css";
 
 interface SidebarProps {
   isOpen: boolean;

@@ -1,6 +1,6 @@
 import { Menu, Bell, Search, UserRound } from "lucide-react";
 import { useLocation } from "react-router-dom";
-import "./Navbar.css";
+import "../../styles/Navbar.css";
 
 interface NavbarProps {
   onMenuClick: () => void;

@@ -7,6 +7,7 @@ import ResendVerificationPage from "./pages/ResendVerificationPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./components/layout/AppLayout";
+import DashboardPage from "./pages/DashboardPage";
 
 function App() {
   return (
@@ -23,7 +24,7 @@ function App() {
       {/* Protected application pages */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/applications" element={<div>Applications Page</div>} />
           <Route path="/interviews" element={<div>Interviews Page</div>} />
           <Route path="/notes" element={<div>Notes Page</div>} />

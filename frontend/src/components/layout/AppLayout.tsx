@@ -6,7 +6,7 @@ import Navbar from "./Navbar";
 
 import { logoutUser } from "../../services/authService";
 
-import "./AppLayout.css";
+import "../../styles/AppLayout.css";
 
 function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
