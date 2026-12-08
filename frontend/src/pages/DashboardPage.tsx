@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
-
+import { Link } from "react-router-dom";
 import { BriefcaseBusiness, CalendarDays, Clock3, Trophy } from "lucide-react";
 
-import { getDashboardStats } from "../services/dashboardService";
-import type { DashboardStats } from "../services/dashboardService";
+import {
+  getDashboardStats,
+  getRecentApplications,
+  getUpcomingInterviews,
+} from "../services/dashboardService";
+
+import type {
+  DashboardStats,
+  RecentApplication,
+  UpcomingInterview,
+} from "../services/dashboardService";
 
 import "../styles/DashboardPage.css";
 
@@ -11,6 +20,14 @@ function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [recentApplications, setRecentApplications] = useState<
+    RecentApplication[]
+  >([]);
+
+  const [upcomingInterviews, setUpcomingInterviews] = useState<
+    UpcomingInterview[]
+  >([]);
 
   const applicationStatuses = [
     { label: "Wishlist", count: stats?.wishlist ?? 0 },
@@ -23,19 +40,28 @@ function DashboardPage() {
   ];
 
   useEffect(() => {
-    const fetchDashboardStats = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const data = await getDashboardStats();
-        setStats(data);
+        const [statsData, applicationsData, interviewsData] = await Promise.all(
+          [
+            getDashboardStats(),
+            getRecentApplications(),
+            getUpcomingInterviews(),
+          ],
+        );
+
+        setStats(statsData);
+        setRecentApplications(applicationsData.slice(0, 5));
+        setUpcomingInterviews(interviewsData);
       } catch (error) {
-        console.error("Failed to fetch dashboard statistics:", error);
-        setError("Unable to load dashboard statistics.");
+        console.error("Failed to fetch dashboard data:", error);
+        setError("Unable to load dashboard data.");
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchDashboardStats();
+    fetchDashboardData();
   }, []);
 
   return (
@@ -149,13 +175,67 @@ function DashboardPage() {
               <h3>Upcoming Interviews</h3>
               <p>Keep track of your interview schedule.</p>
             </div>
+
+            <Link to="/interviews" className="dashboard-view-all">
+              View All
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
 
-          <div className="dashboard-empty-state">
-            <CalendarDays size={32} />
-            <h4>No upcoming interviews</h4>
-            <p>Your scheduled interviews will appear here.</p>
-          </div>
+          {isLoading ? (
+            <div className="dashboard-empty-state">
+              <p>Loading upcoming interviews...</p>
+            </div>
+          ) : upcomingInterviews.length > 0 ? (
+            <div className="upcoming-interviews-list">
+              {upcomingInterviews.map((interview) => {
+                const formattedDate = new Date(
+                  `${interview.scheduled_date}T00:00:00`,
+                ).toLocaleDateString("en-PH", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                });
+
+                const formattedTime = interview.scheduled_time
+                  ? new Date(
+                      `1970-01-01T${interview.scheduled_time}`,
+                    ).toLocaleTimeString("en-PH", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })
+                  : "Time not specified";
+
+                const interviewType = interview.interview_type
+                  .replace("_", " ")
+                  .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+                return (
+                  <div className="upcoming-interview-item" key={interview.id}>
+                    <div className="upcoming-interview-date">
+                      <CalendarDays size={18} />
+                      <div>
+                        <strong>{formattedDate}</strong>
+                        <small>{formattedTime}</small>
+                      </div>
+                    </div>
+
+                    <div className="upcoming-interview-details">
+                      <h4>{interview.job_title}</h4>
+                      <p>{interview.company_name}</p>
+                      <span>{interviewType}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="dashboard-empty-state">
+              <CalendarDays size={32} />
+              <h4>No upcoming interviews</h4>
+              <p>Your scheduled interviews will appear here.</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -166,13 +246,62 @@ function DashboardPage() {
             <h3>Recent Applications</h3>
             <p>Your latest job application activities.</p>
           </div>
+
+          <Link to="/applications" className="dashboard-view-all">
+            View All
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
-        <div className="dashboard-empty-state">
-          <BriefcaseBusiness size={32} />
-          <h4>No recent applications</h4>
-          <p>Start adding applications to see your recent activities here.</p>
-        </div>
+        {isLoading ? (
+          <div className="dashboard-empty-state">
+            <p>Loading recent applications...</p>
+          </div>
+        ) : recentApplications.length > 0 ? (
+          <div className="recent-applications-list">
+            {recentApplications.map((application) => {
+              const applicationDate =
+                application.date_applied || application.created_at;
+
+              const formattedDate = new Date(
+                applicationDate,
+              ).toLocaleDateString("en-PH", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              });
+
+              const statusLabel = application.status
+                .replace("_", " ")
+                .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+              return (
+                <div className="recent-application-item" key={application.id}>
+                  <div className="recent-application-details">
+                    <h4>{application.job_title}</h4>
+                    <p>{application.company_name}</p>
+                  </div>
+
+                  <div className="recent-application-meta">
+                    <span
+                      className={`application-status ${application.status}`}
+                    >
+                      {statusLabel}
+                    </span>
+
+                    <small>{formattedDate}</small>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="dashboard-empty-state">
+            <BriefcaseBusiness size={32} />
+            <h4>No recent applications</h4>
+            <p>Start adding applications to see your recent activities here.</p>
+          </div>
+        )}
       </section>
     </div>
   );

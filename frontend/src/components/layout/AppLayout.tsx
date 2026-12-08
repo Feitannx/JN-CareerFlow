@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 
 import { logoutUser } from "../../services/authService";
+import { ToastProvider } from "../../contexts/ToastContext.tsx";
 
 import "../../styles/AppLayout.css";
 
@@ -24,21 +25,23 @@ function AppLayout() {
   };
 
   return (
-    <div className="app-layout">
-      <Sidebar
-        isOpen={isSidebarOpen}
-        onClose={closeSidebar}
-        onLogout={handleLogout}
-      />
+    <ToastProvider>
+      <div className="app-layout">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
+          onLogout={handleLogout}
+        />
 
-      <div className="app-main">
-        <Navbar onMenuClick={openSidebar} />
+        <div className="app-main">
+          <Navbar onMenuClick={openSidebar} />
 
-        <main className="app-content">
-          <Outlet />
-        </main>
+          <main className="app-content">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </ToastProvider>
   );
 }
 

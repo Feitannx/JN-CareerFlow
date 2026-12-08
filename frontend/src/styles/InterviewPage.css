@@ -1,0 +1,809 @@
+/* ========================================
+   INTERVIEWS PAGE
+======================================== */
+.interviews-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ========================================
+   SUMMARY CARDS
+======================================== */
+.interview-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.interview-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.interview-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.interview-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.summary-total {
+  background: var(--color-lavender);
+  color: var(--color-primary);
+}
+
+.summary-scheduled {
+  background: var(--color-peach);
+  color: #a64e35;
+}
+
+.summary-completed {
+  background: var(--color-mint);
+  color: #28674b;
+}
+
+.interview-summary-card > div:last-child {
+  min-width: 0;
+}
+
+.interview-summary-card span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.interview-summary-card h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   MAIN CONTENT LAYOUT
+======================================== */
+.interviews-content {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.7fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.interview-calendar-panel,
+.interview-table-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.interview-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.interview-section-header > div {
+  min-width: 0;
+}
+
+.interview-section-header h2 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.interview-section-header p {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   CALENDAR NAVIGATION
+======================================== */
+.calendar-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 18px;
+}
+
+.calendar-navigation h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.calendar-navigation-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 7px;
+}
+
+.calendar-navigation-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.calendar-navigation-actions button:hover {
+  border-color: var(--color-accent);
+  background: var(--color-peach);
+}
+
+/* ========================================
+   CALENDAR GRID
+======================================== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 9px 0;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.calendar-day:not(.calendar-day-empty):hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-background);
+}
+
+.calendar-day.is-today {
+  border-color: var(--color-accent);
+  font-weight: 800;
+}
+
+.calendar-day.has-interview {
+  background: var(--color-peach);
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.calendar-day.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.calendar-day-empty {
+  cursor: default;
+}
+
+.calendar-interview-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.calendar-day.selected .calendar-interview-dot {
+  background: #ffffff;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid var(--color-border);
+}
+
+.calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.legend-interview {
+  background: var(--color-accent);
+}
+
+.legend-today {
+  border: 1px solid var(--color-accent);
+  background: transparent;
+}
+
+.calendar-clear-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 7px;
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.calendar-clear-filter:hover {
+  background: var(--color-peach);
+  color: var(--color-primary);
+}
+
+/* ========================================
+   INTERVIEW TABLE
+======================================== */
+.interview-table-header {
+  margin-bottom: 20px;
+}
+
+.interview-clear-button {
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.interview-clear-button:hover {
+  border-color: var(--color-accent);
+  background: var(--color-peach);
+  color: var(--color-primary);
+}
+
+/* Horizontal scrolling is contained inside the table panel. */
+.interview-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.interview-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.interview-table-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.interview-table-wrapper::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--color-border-strong);
+}
+
+.interview-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.interview-table th {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.interview-table th:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.interview-table th:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.interview-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.interview-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.interview-table tbody tr:hover td {
+  background: rgba(250, 247, 242, 0.65);
+}
+
+.table-date,
+.table-position {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 110px;
+}
+
+.table-date strong,
+.table-position strong {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.table-date span,
+.table-position span {
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.table-interview-type {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table-location span,
+.table-location a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.table-location svg {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.table-location a {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.table-location a:hover {
+  color: var(--color-primary);
+}
+
+.table-location .table-muted {
+  color: var(--color-text-muted);
+}
+
+.interview-status {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.interview-status-scheduled {
+  background: var(--color-peach);
+  color: #a64e35;
+}
+
+.interview-status-completed {
+  background: var(--color-mint);
+  color: #28674b;
+}
+
+.interview-status-cancelled {
+  background: #f3e5e5;
+  color: #9b4545;
+}
+
+/* ========================================
+   EMPTY AND LOADING STATES
+======================================== */
+.interview-table-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.interview-table-empty svg {
+  margin-bottom: 12px;
+  color: var(--color-accent);
+}
+
+.interview-table-empty h3 {
+  margin: 0 0 7px;
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.interview-table-empty p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.interview-table-empty button {
+  margin-top: 13px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: var(--color-peach);
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.interview-table-empty button:hover {
+  background: var(--color-lavender);
+}
+
+.interviews-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 30px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.interviews-error {
+  color: #b44343;
+  background: #fff8f8;
+  border-color: #f0cccc;
+}
+
+/* ========================================
+   INTERVIEW PAGINATION
+======================================== */
+.interview-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.interview-pagination-info {
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.interview-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.interview-pagination-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.interview-pagination-controls button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-peach);
+  color: var(--color-primary);
+}
+
+.interview-pagination-controls button.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.interview-pagination-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.interview-pagination-controls button:focus-visible,
+.calendar-day:focus-visible,
+.calendar-navigation-actions button:focus-visible {
+  outline: 3px solid rgba(48, 36, 58, 0.15);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   TABLET LAYOUT
+======================================== */
+@media (max-width: 1100px) {
+  .interviews-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .interview-calendar-panel,
+  .interview-table-panel {
+    width: 100%;
+  }
+
+  .interview-calendar-panel {
+    max-width: none;
+  }
+
+  .interview-table {
+    min-width: 680px;
+  }
+}
+
+/* ========================================
+   MOBILE LAYOUT
+======================================== */
+@media (max-width: 600px) {
+  .interviews-page {
+    gap: 18px;
+  }
+
+  .interview-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .interview-summary-card {
+    gap: 12px;
+    padding: 14px 15px;
+  }
+
+  .interview-summary-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .interview-summary-card span {
+    font-size: 11px;
+  }
+
+  .interview-summary-card h3 {
+    font-size: 23px;
+  }
+
+  .interview-calendar-panel,
+  .interview-table-panel {
+    padding: 16px 14px;
+  }
+
+  .interview-section-header h2 {
+    font-size: 14px;
+  }
+
+  .interview-section-header p {
+    font-size: 10px;
+  }
+
+  .calendar-navigation {
+    margin: 20px 0 15px;
+  }
+
+  .calendar-navigation h3 {
+    font-size: 14px;
+  }
+
+  .calendar-navigation-actions button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-weekday {
+    padding: 8px 0;
+    font-size: 9px;
+  }
+
+  .calendar-day {
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  .calendar-interview-dot {
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+  }
+
+  .calendar-legend {
+    gap: 10px 14px;
+    margin-top: 15px;
+    padding-top: 13px;
+  }
+
+  .calendar-legend span {
+    font-size: 9px;
+  }
+
+  .interview-table-header {
+    margin-bottom: 16px;
+  }
+
+  .interview-clear-button {
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+
+  .interview-table {
+    min-width: 680px;
+  }
+
+  .interview-table th {
+    padding: 12px;
+    font-size: 9px;
+  }
+
+  .interview-table td {
+    padding: 14px 12px;
+  }
+
+  .interview-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .interview-pagination-info {
+    font-size: 10px;
+  }
+
+  .interview-pagination-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .interviews-message {
+    min-height: 160px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .interview-calendar-panel,
+  .interview-table-panel {
+    padding: 14px 11px;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-weekday {
+    font-size: 8px;
+  }
+
+  .calendar-day {
+    font-size: 10px;
+  }
+
+  .interview-section-header {
+    gap: 8px;
+  }
+
+  .interview-clear-button {
+    padding: 6px 8px;
+  }
+}

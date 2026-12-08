@@ -328,3 +328,277 @@
   border-radius: 20px;
   transition: width 0.4s ease;
 }
+
+/* ========================================
+   Recent Applications
+======================================== */
+.dashboard-recent-panel {
+  width: 100%;
+}
+
+.recent-applications-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.recent-application-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 4px;
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--transition);
+}
+
+.recent-application-item:last-child {
+  border-bottom: none;
+}
+
+.recent-application-item:hover {
+  background: rgba(250, 247, 242, 0.65);
+}
+
+.recent-application-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.recent-application-details h4 {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-application-details p {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-application-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+.application-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 85px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Status badge colors */
+.application-status.wishlist {
+  background: var(--color-lavender);
+  color: #735b8b;
+}
+
+.application-status.applied {
+  background: #e4edff;
+  color: #4267a5;
+}
+
+.application-status.assessment {
+  background: #fff0d9;
+  color: #a66b22;
+}
+
+.application-status.interview {
+  background: var(--color-mint);
+  color: #387c60;
+}
+
+.application-status.offer {
+  background: #d9f2e3;
+  color: #26734c;
+}
+
+.application-status.rejected {
+  background: #ffe5e2;
+  color: #c05248;
+}
+
+.application-status.withdrawn {
+  background: #efedf0;
+  color: #746b78;
+}
+
+.recent-application-meta small {
+  min-width: 95px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* View All Applications Link */
+.dashboard-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    color var(--transition),
+    gap var(--transition);
+}
+
+.dashboard-view-all:hover {
+  gap: 11px;
+  color: var(--color-primary);
+}
+
+.dashboard-view-all span {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Recent Applications - Mobile */
+@media (max-width: 600px) {
+  .recent-application-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 11px;
+    padding: 15px 2px;
+  }
+
+  .recent-application-details {
+    width: 100%;
+  }
+
+  .recent-application-meta {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .recent-application-meta small {
+    text-align: right;
+  }
+}
+
+@media (max-width: 380px) {
+  .recent-application-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .recent-application-meta small {
+    text-align: left;
+  }
+}
+
+/* ========================================
+   Upcoming Interviews
+======================================== */
+.upcoming-interviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.upcoming-interview-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--transition);
+}
+
+.upcoming-interview-item:last-child {
+  border-bottom: none;
+}
+
+.upcoming-interview-item:hover {
+  background: rgba(250, 247, 242, 0.65);
+}
+
+.upcoming-interview-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 125px;
+  color: var(--color-accent);
+}
+
+.upcoming-interview-date > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.upcoming-interview-date strong {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.upcoming-interview-date small {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.upcoming-interview-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.upcoming-interview-details h4 {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-interview-details p {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-interview-details span {
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: var(--color-lavender);
+  color: #735b8b;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .upcoming-interview-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
