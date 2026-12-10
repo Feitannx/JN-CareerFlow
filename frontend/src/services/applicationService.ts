@@ -37,7 +37,7 @@ export type ApplicationPayload = Omit<
   "id" | "created_at" | "updated_at"
 >;
 
-// Fetch all applications
+// Application filters
 export interface ApplicationFilters {
   search?: string;
   status?: string;
@@ -45,18 +45,33 @@ export interface ApplicationFilters {
   ordering?: string;
 }
 
-// Fetch applications with optional search and filters
-export const getApplications = async (filters: ApplicationFilters = {}) => {
-  const response = await api.get("/applications/", {
-    params: filters,
-  });
+// Paginated API response
+export interface PaginatedApplications {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: JobApplication[];
+}
+
+// Fetch all applications with optional search and filters
+export const getApplications = async (
+  filters: ApplicationFilters = {},
+): Promise<JobApplication[] | PaginatedApplications> => {
+  const response = await api.get<JobApplication[] | PaginatedApplications>(
+    "/applications/",
+    {
+      params: filters,
+    },
+  );
 
   return response.data;
 };
 
 // Create an application
-export const createApplication = async (data: ApplicationPayload) => {
-  const response = await api.post("/applications/", data);
+export const createApplication = async (
+  data: ApplicationPayload,
+): Promise<JobApplication> => {
+  const response = await api.post<JobApplication>("/applications/", data);
   return response.data;
 };
 
@@ -64,13 +79,16 @@ export const createApplication = async (data: ApplicationPayload) => {
 export const updateApplication = async (
   id: number,
   data: Partial<ApplicationPayload>,
-) => {
-  const response = await api.patch(`/applications/${id}/`, data);
+): Promise<JobApplication> => {
+  const response = await api.patch<JobApplication>(
+    `/applications/${id}/`,
+    data,
+  );
+
   return response.data;
 };
 
 // Delete an application
-export const deleteApplication = async (id: number) => {
-  const response = await api.delete(`/applications/${id}/`);
-  return response.data;
+export const deleteApplication = async (id: number): Promise<void> => {
+  await api.delete(`/applications/${id}/`);
 };

@@ -31,6 +31,21 @@ class JobApplicationSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+
+    # Prevent setting Interview status without an interview record.
+    def validate_status(self, value):
+        if value == JobApplication.Status.INTERVIEW:
+            if (
+                self.instance is None
+                or not self.instance.interviews.exists()
+            ):
+                raise serializers.ValidationError(
+                    "Please schedule an interview before setting "
+                    "the application status to Interview."
+                )
+
+        return value
+
     # Validate minimum salary
     def validate_salary_min(self, value):
         if value is not None and value < 0:

@@ -45,6 +45,16 @@ class JobApplication(models.Model):
         choices=Status.choices,
         default=Status.WISHLIST
     )
+
+    # Stores the status before the first scheduled interview.
+    status_before_interview = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        null=True,
+        blank=True,
+        editable=False
+    )
+
     salary_min = models.DecimalField(
         max_digits=12,
         decimal_places=2,
