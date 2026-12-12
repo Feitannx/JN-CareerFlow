@@ -10,6 +10,7 @@ import AppLayout from "./components/layout/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import ApplicationPage from "./pages/ApplicationPage";
 import InterviewPage from "./pages/InterviewPage";
+import NotesPage from "./pages/NotesPage";
 
 function App() {
   return (
@@ -29,7 +30,7 @@ function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/applications" element={<ApplicationPage />} />
           <Route path="/interviews" element={<InterviewPage />} />
-          <Route path="/notes" element={<div>Notes Page</div>} />
+          <Route path="/notes" element={<NotesPage />} />
           <Route path="/profile" element={<div>Profile Page</div>} />
         </Route>
       </Route>
