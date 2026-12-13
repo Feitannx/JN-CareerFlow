@@ -1,7 +1,8 @@
 
 from rest_framework import serializers
 from .models import User
-
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -32,6 +33,13 @@ class RegisterSerializer(serializers.ModelSerializer):
                 "password_confirm": "Passwords do not match."
             })
 
+        try:
+            validate_password(attrs["password"])
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({
+                "password": list(error.messages)
+            })
+
         return attrs
 
     def create(self, validated_data):
@@ -46,6 +54,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError(
+                "An account with this email address already exists."
+            )
+
+        return email
         
 
 class UserProfileSerializer(serializers.ModelSerializer):

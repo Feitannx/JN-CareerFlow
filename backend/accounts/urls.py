@@ -1,5 +1,6 @@
 
 from django.urls import path
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -29,11 +30,11 @@ urlpatterns = [
         name="verify-email"
     ),
 
-    # Email resend verification
+    # Resend verification email
     path(
         "resend-verification/",
         ResendVerificationEmailView.as_view(),
-        name="resend-verification",
+        name="resend-verification"
     ),
 
     # User login
@@ -57,7 +58,7 @@ urlpatterns = [
         name="token_blacklist"
     ),
 
-    # User Profile
+    # User profile
     path(
         "profile/",
         UserProfileView.as_view(),
