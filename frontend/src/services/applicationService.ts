@@ -92,3 +92,26 @@ export const updateApplication = async (
 export const deleteApplication = async (id: number): Promise<void> => {
   await api.delete(`/applications/${id}/`);
 };
+
+// Fetch every application, including results from subsequent pages.
+export const getAllApplications = async (): Promise<JobApplication[]> => {
+  const firstResponse = await api.get<JobApplication[] | PaginatedApplications>(
+    "/applications/",
+  );
+
+  if (Array.isArray(firstResponse.data)) {
+    return firstResponse.data;
+  }
+
+  const applications = [...firstResponse.data.results];
+  let nextPage = firstResponse.data.next;
+
+  while (nextPage) {
+    const response = await api.get<PaginatedApplications>(nextPage);
+
+    applications.push(...response.data.results);
+    nextPage = response.data.next;
+  }
+
+  return applications;
+};

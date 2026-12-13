@@ -1,3 +1,4 @@
+
 from rest_framework import generics, permissions
 
 from .models import Note
@@ -11,7 +12,7 @@ class NoteListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         return Note.objects.filter(
             user=self.request.user,
-            job_application__user=self.request.user
+            job_application__user=self.request.user,
         ).select_related("job_application")
 
     def perform_create(self, serializer):
@@ -25,5 +26,5 @@ class NoteDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Note.objects.filter(
             user=self.request.user,
-            job_application__user=self.request.user
+            job_application__user=self.request.user,
         ).select_related("job_application")

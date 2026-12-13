@@ -1,5 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   Bookmark,
   BriefcaseBusiness,
@@ -14,6 +15,20 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+
+import { useToast } from "../contexts/ToastContext";
+import {
+  createNote,
+  deleteNote,
+  getNotes,
+  updateNote,
+  type Note as ApiNote,
+} from "../services/noteService";
+import {
+  getAllApplications,
+  type JobApplication,
+} from "../services/applicationService";
+
 import "../styles/NotesPage.css";
 
 type Note = {
@@ -37,69 +52,26 @@ type NoteForm = {
 
 type FilterType = "all" | "recent" | "pinned";
 
-const sampleApplications = [
-  {
-    id: 1,
-    jobTitle: "Frontend Developer",
-    companyName: "Tech Solutions Inc.",
-  },
-  {
-    id: 2,
-    jobTitle: "Junior Python Developer",
-    companyName: "Innovate Systems",
-  },
-  {
-    id: 3,
-    jobTitle: "IT Support Specialist",
-    companyName: "Digital Services Co.",
-  },
-];
-
-const initialNotes: Note[] = [
-  {
-    id: 1,
-    title: "Technical Interview Preparation",
-    content:
-      "Review React hooks, component lifecycle, JavaScript fundamentals, and common frontend interview questions.\n\nPrepare to explain my previous projects and the decisions behind their implementation.\n\nThings to review:\n• React useState and useEffect\n• JavaScript promises and async/await\n• REST API integration\n• Responsive web design\n• Git and GitHub workflow",
-    applicationId: 1,
-    applicationTitle: "Frontend Developer",
-    companyName: "Tech Solutions Inc.",
-    category: "Interview Prep",
-    pinned: true,
-    updatedAt: "2026-12-11T09:30:00",
-  },
-  {
-    id: 2,
-    title: "Company Research",
-    content:
-      "Research the company's products, development team, technologies, and company culture.\n\nPrepare a few questions to ask during the interview. Check the company's official website and LinkedIn page for recent updates.",
-    applicationId: 2,
-    applicationTitle: "Junior Python Developer",
-    companyName: "Innovate Systems",
-    category: "Research",
-    pinned: false,
-    updatedAt: "2026-12-10T14:15:00",
-  },
-  {
-    id: 3,
-    title: "Application Follow-up",
-    content:
-      "Follow up with the recruiter regarding the application status if there are no updates.\n\nRemember to keep the message polite and professional.",
-    applicationId: 3,
-    applicationTitle: "IT Support Specialist",
-    companyName: "Digital Services Co.",
-    category: "Follow-up",
-    pinned: false,
-    updatedAt: "2026-12-08T11:00:00",
-  },
-];
-
 const emptyForm: NoteForm = {
   title: "",
   content: "",
   applicationId: "",
   category: "General",
 };
+
+function mapApiNote(note: ApiNote): Note {
+  return {
+    id: note.id,
+    title: note.title,
+    content: note.content,
+    applicationId: note.job_application,
+    applicationTitle: note.job_title,
+    companyName: note.company_name,
+    category: note.category,
+    pinned: note.pinned,
+    updatedAt: note.updated_at,
+  };
+}
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", {
@@ -120,8 +92,52 @@ function getCategoryClass(category: string) {
   return category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
+function getErrorMessage(error: unknown): string {
+  const responseData = (
+    error as {
+      response?: {
+        data?: Record<string, unknown>;
+      };
+    }
+  )?.response?.data;
+
+  if (responseData) {
+    if (typeof responseData.detail === "string") {
+      return responseData.detail;
+    }
+
+    const messages = Object.values(responseData)
+      .flatMap((value) => {
+        if (Array.isArray(value)) {
+          return value.map(String);
+        }
+
+        if (typeof value === "string") {
+          return [value];
+        }
+
+        return [];
+      })
+      .filter(Boolean);
+
+    if (messages.length > 0) {
+      return messages.join(" ");
+    }
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
 export default function NotesPage() {
-  const [notes, setNotes] = useState<Note[]>(initialNotes);
+  const { showToast } = useToast();
+
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [applications, setApplications] = useState<JobApplication[]>([]);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
 
@@ -130,6 +146,42 @@ export default function NotesPage() {
   const [formData, setFormData] = useState<NoteForm>(emptyForm);
   const [formError, setFormError] = useState("");
   const [isDirty, setIsDirty] = useState(false);
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+
+  // Load notes and real job applications from the backend.
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadPageData = async () => {
+      setIsLoading(true);
+
+      try {
+        const [notesData, applicationsData] = await Promise.all([
+          getNotes(),
+          getAllApplications(),
+        ]);
+
+        if (!isMounted) return;
+
+        setNotes(notesData.map(mapApiNote));
+        setApplications(applicationsData);
+      } catch (error) {
+        if (!isMounted) return;
+
+        showToast("error", "Unable to load notes", getErrorMessage(error));
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadPageData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [showToast]);
 
   const recentNotesCount = notes.filter((note) =>
     isRecent(note.updatedAt),
@@ -182,18 +234,22 @@ export default function NotesPage() {
 
   const openExistingNote = (note: Note) => {
     setEditingNote(note);
+
     setFormData({
       title: note.title,
       content: note.content,
       applicationId: String(note.applicationId),
       category: note.category,
     });
+
     setFormError("");
     setIsDirty(false);
     setIsEditorOpen(true);
   };
 
   const closeEditor = () => {
+    if (isSaving || isDeleting) return;
+
     if (isDirty) {
       const confirmed = window.confirm(
         "You have unsaved changes. Are you sure you want to leave this note?",
@@ -222,7 +278,8 @@ export default function NotesPage() {
     setFormError("");
   };
 
-  const handleSaveNote = (event: FormEvent<HTMLFormElement>) => {
+  // Create a new note or update an existing note through the API.
+  const handleSaveNote = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!formData.title.trim()) {
@@ -240,7 +297,7 @@ export default function NotesPage() {
       return;
     }
 
-    const selectedApplication = sampleApplications.find(
+    const selectedApplication = applications.find(
       (application) => application.id === Number(formData.applicationId),
     );
 
@@ -249,77 +306,137 @@ export default function NotesPage() {
       return;
     }
 
-    const now = new Date().toISOString();
+    setIsSaving(true);
+    setFormError("");
 
-    if (editingNote) {
-      setNotes((currentNotes) =>
-        currentNotes.map((note) =>
-          note.id === editingNote.id
-            ? {
-                ...note,
-                title: formData.title.trim(),
-                content: formData.content.trim(),
-                applicationId: selectedApplication.id,
-                applicationTitle: selectedApplication.jobTitle,
-                companyName: selectedApplication.companyName,
-                category: formData.category,
-                updatedAt: now,
-              }
-            : note,
-        ),
-      );
-    } else {
-      const newNote: Note = {
-        id: Date.now(),
+    try {
+      const payload = {
+        job_application: selectedApplication.id,
         title: formData.title.trim(),
         content: formData.content.trim(),
-        applicationId: selectedApplication.id,
-        applicationTitle: selectedApplication.jobTitle,
-        companyName: selectedApplication.companyName,
         category: formData.category,
-        pinned: false,
-        updatedAt: now,
+        pinned: editingNote?.pinned ?? false,
       };
 
-      setNotes((currentNotes) => [newNote, ...currentNotes]);
+      if (editingNote) {
+        const updatedNote = await updateNote(editingNote.id, payload);
+
+        const mappedNote = mapApiNote(updatedNote);
+
+        setNotes((currentNotes) =>
+          currentNotes.map((note) =>
+            note.id === mappedNote.id ? mappedNote : note,
+          ),
+        );
+
+        showToast(
+          "success",
+          "Note updated",
+          "Your changes have been saved successfully.",
+        );
+      } else {
+        const createdNote = await createNote(payload);
+
+        setNotes((currentNotes) => [mapApiNote(createdNote), ...currentNotes]);
+
+        showToast(
+          "success",
+          "Note created",
+          "Your new note has been saved successfully.",
+        );
+      }
+
+      setIsEditorOpen(false);
+      setEditingNote(null);
+      setFormData(emptyForm);
+      setFormError("");
+      setIsDirty(false);
+    } catch (error) {
+      const message = getErrorMessage(error);
+
+      setFormError(message);
+
+      showToast("error", "Unable to save note", message);
+    } finally {
+      setIsSaving(false);
     }
-
-    setIsEditorOpen(false);
-    setEditingNote(null);
-    setFormData(emptyForm);
-    setFormError("");
-    setIsDirty(false);
   };
 
+  // Open the custom delete confirmation dialog.
   const handleDeleteNote = (note: Note) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${note.title}"?`,
-    );
-
-    if (!confirmed) return;
-
-    setNotes((currentNotes) =>
-      currentNotes.filter((item) => item.id !== note.id),
-    );
-
-    setIsEditorOpen(false);
-    setEditingNote(null);
-    setFormData(emptyForm);
-    setFormError("");
-    setIsDirty(false);
+    setNoteToDelete(note);
   };
 
-  const togglePin = (noteId: number) => {
-    setNotes((currentNotes) =>
-      currentNotes.map((note) =>
-        note.id === noteId ? { ...note, pinned: !note.pinned } : note,
-      ),
-    );
+  // Delete only after the user confirms in the custom dialog.
+  const confirmDeleteNote = async () => {
+    if (!noteToDelete || isDeleting) return;
 
-    if (editingNote?.id === noteId) {
-      setEditingNote((current) =>
-        current ? { ...current, pinned: !current.pinned } : null,
+    const noteId = noteToDelete.id;
+    setIsDeleting(true);
+
+    try {
+      await deleteNote(noteId);
+
+      setNotes((currentNotes) =>
+        currentNotes.filter((item) => item.id !== noteId),
       );
+
+      setIsEditorOpen(false);
+      setEditingNote(null);
+      setFormData(emptyForm);
+      setFormError("");
+      setIsDirty(false);
+      setNoteToDelete(null);
+
+      showToast(
+        "success",
+        "Note deleted",
+        "The note has been permanently deleted.",
+      );
+    } catch (error) {
+      showToast("error", "Unable to delete note", getErrorMessage(error));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const cancelDeleteNote = () => {
+    if (isDeleting) return;
+    setNoteToDelete(null);
+  };
+
+  // Update the pinned state in the backend.
+  const togglePin = async (noteId: number) => {
+    const targetNote = notes.find((note) => note.id === noteId);
+
+    if (!targetNote) return;
+
+    const newPinnedValue = !targetNote.pinned;
+
+    try {
+      const updatedNote = await updateNote(noteId, {
+        pinned: newPinnedValue,
+      });
+
+      const mappedNote = mapApiNote(updatedNote);
+
+      setNotes((currentNotes) =>
+        currentNotes.map((note) => (note.id === noteId ? mappedNote : note)),
+      );
+
+      if (editingNote?.id === noteId) {
+        setEditingNote(mappedNote);
+      }
+
+      showToast(
+        "success",
+        newPinnedValue ? "Note pinned" : "Note unpinned",
+        newPinnedValue
+          ? "This note is now in your pinned notes."
+          : "This note has been removed from your pinned notes.",
+      );
+    } catch (error) {
+      showToast("error", "Unable to update note", getErrorMessage(error));
     }
   };
 
@@ -341,6 +458,12 @@ export default function NotesPage() {
               type="button"
               className="notes-primary-button"
               onClick={openNewNote}
+              disabled={isLoading || applications.length === 0}
+              title={
+                applications.length === 0 && !isLoading
+                  ? "Add a job application before creating a note."
+                  : "Create a new note"
+              }
             >
               <Plus size={18} />
               <span>New Note</span>
@@ -432,6 +555,7 @@ export default function NotesPage() {
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                 />
+
                 {searchQuery && (
                   <button
                     type="button"
@@ -460,7 +584,15 @@ export default function NotesPage() {
               </div>
             </div>
 
-            {filteredNotes.length > 0 ? (
+            {isLoading ? (
+              <div className="notes-empty-state">
+                <div className="notes-empty-icon">
+                  <StickyNote size={30} />
+                </div>
+                <h3>Loading your notes...</h3>
+                <p>Please wait while we retrieve your saved notes.</p>
+              </div>
+            ) : filteredNotes.length > 0 ? (
               <div className="notes-grid">
                 {filteredNotes.map((note) => (
                   <article
@@ -495,7 +627,7 @@ export default function NotesPage() {
                         title={note.pinned ? "Unpin note" : "Pin note"}
                         onClick={(event) => {
                           event.stopPropagation();
-                          togglePin(note.id);
+                          void togglePin(note.id);
                         }}
                       >
                         <Pin size={17} />
@@ -531,6 +663,7 @@ export default function NotesPage() {
                 <div className="notes-empty-icon">
                   <FileText size={30} />
                 </div>
+
                 <h3>
                   {searchQuery
                     ? "No matching notes found"
@@ -540,22 +673,27 @@ export default function NotesPage() {
                         ? "No recent notes"
                         : "No notes yet"}
                 </h3>
+
                 <p>
                   {searchQuery
                     ? "Try another search term."
-                    : "Create a note to keep track of your job search thoughts and reminders."}
+                    : applications.length === 0
+                      ? "Add a job application first. You can then create notes linked to that application."
+                      : "Create a note to keep track of your job search thoughts and reminders."}
                 </p>
 
-                {!searchQuery && activeFilter === "all" && (
-                  <button
-                    type="button"
-                    className="notes-primary-button"
-                    onClick={openNewNote}
-                  >
-                    <Plus size={17} />
-                    Create Your First Note
-                  </button>
-                )}
+                {!searchQuery &&
+                  activeFilter === "all" &&
+                  applications.length > 0 && (
+                    <button
+                      type="button"
+                      className="notes-primary-button"
+                      onClick={openNewNote}
+                    >
+                      <Plus size={17} />
+                      Create Your First Note
+                    </button>
+                  )}
               </div>
             )}
           </section>
@@ -567,6 +705,7 @@ export default function NotesPage() {
               type="button"
               className="notes-back-button"
               onClick={closeEditor}
+              disabled={isSaving || isDeleting}
             >
               <ArrowLeft size={17} />
               <span>Back to Notes</span>
@@ -582,7 +721,8 @@ export default function NotesPage() {
                     }`}
                     title={editingNote.pinned ? "Unpin note" : "Pin note"}
                     aria-label={editingNote.pinned ? "Unpin note" : "Pin note"}
-                    onClick={() => togglePin(editingNote.id)}
+                    onClick={() => void togglePin(editingNote.id)}
+                    disabled={isSaving || isDeleting}
                   >
                     <Pin size={17} />
                   </button>
@@ -592,7 +732,8 @@ export default function NotesPage() {
                     className="notes-editor-icon-button delete"
                     title="Delete note"
                     aria-label="Delete note"
-                    onClick={() => handleDeleteNote(editingNote)}
+                    onClick={() => void handleDeleteNote(editingNote)}
+                    disabled={isSaving || isDeleting}
                   >
                     <Trash2 size={17} />
                   </button>
@@ -604,6 +745,7 @@ export default function NotesPage() {
                 className="notes-editor-close"
                 aria-label="Close editor"
                 onClick={closeEditor}
+                disabled={isSaving || isDeleting}
               >
                 <X size={19} />
               </button>
@@ -648,6 +790,7 @@ export default function NotesPage() {
                   }
                   maxLength={150}
                   autoFocus
+                  disabled={isSaving || isDeleting}
                 />
               </div>
 
@@ -660,11 +803,13 @@ export default function NotesPage() {
                     onChange={(event) =>
                       updateFormField("applicationId", event.target.value)
                     }
+                    disabled={isSaving || isDeleting}
                   >
                     <option value="">Select an application</option>
-                    {sampleApplications.map((application) => (
+
+                    {applications.map((application) => (
                       <option key={application.id} value={application.id}>
-                        {application.jobTitle} — {application.companyName}
+                        {application.job_title} — {application.company_name}
                       </option>
                     ))}
                   </select>
@@ -678,6 +823,7 @@ export default function NotesPage() {
                     onChange={(event) =>
                       updateFormField("category", event.target.value)
                     }
+                    disabled={isSaving || isDeleting}
                   >
                     <option value="General">General</option>
                     <option value="Interview Prep">Interview Prep</option>
@@ -697,6 +843,7 @@ export default function NotesPage() {
                   onChange={(event) =>
                     updateFormField("content", event.target.value)
                   }
+                  disabled={isSaving || isDeleting}
                 />
               </div>
 
@@ -709,18 +856,78 @@ export default function NotesPage() {
               <div className="notes-paper-footer">
                 <span>Every great opportunity starts with preparation.</span>
 
-                <button type="submit" className="notes-save-button">
+                <button
+                  type="submit"
+                  className="notes-save-button"
+                  disabled={isSaving || isDeleting}
+                >
                   <Save size={16} />
-                  {editingNote ? "Save Changes" : "Save Note"}
+                  {isSaving
+                    ? "Saving..."
+                    : editingNote
+                      ? "Save Changes"
+                      : "Save Note"}
                 </button>
               </div>
             </div>
           </form>
 
           <p className="notes-editor-hint">
-            Your notes are currently stored locally in this page session.
+            Your notes are securely saved to your JN CareerFlow account.
           </p>
         </section>
+      )}
+
+      {noteToDelete && (
+        <div
+          className="notes-delete-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              cancelDeleteNote();
+            }
+          }}
+        >
+          <section
+            className="notes-delete-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="notes-delete-title"
+            aria-describedby="notes-delete-description"
+          >
+            <div className="notes-delete-modal-icon">
+              <AlertTriangle size={25} />
+            </div>
+
+            <h2 id="notes-delete-title">Delete this note?</h2>
+
+            <p id="notes-delete-description">
+              Are you sure you want to permanently delete{" "}
+              <strong>“{noteToDelete.title}”</strong>? This action cannot be
+              undone.
+            </p>
+
+            <div className="notes-delete-modal-actions">
+              <button
+                type="button"
+                className="notes-delete-cancel-button"
+                onClick={cancelDeleteNote}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="notes-delete-confirm-button"
+                onClick={() => void confirmDeleteNote()}
+                disabled={isDeleting}
+              >
+                <Trash2 size={16} />
+                {isDeleting ? "Deleting..." : "Delete Note"}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );
