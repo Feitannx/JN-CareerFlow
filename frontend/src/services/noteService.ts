@@ -38,6 +38,27 @@ export const getNotes = async (): Promise<Note[]> => {
   return Array.isArray(data) ? data : data.results;
 };
 
+// Fetch every note, including results from subsequent pages.
+export const getAllNotes = async (): Promise<Note[]> => {
+  const firstResponse = await api.get<Note[] | PaginatedNotes>("/notes/");
+
+  if (Array.isArray(firstResponse.data)) {
+    return firstResponse.data;
+  }
+
+  const notes = [...firstResponse.data.results];
+  let nextPage = firstResponse.data.next;
+
+  while (nextPage) {
+    const response = await api.get<PaginatedNotes>(nextPage);
+
+    notes.push(...response.data.results);
+    nextPage = response.data.next;
+  }
+
+  return notes;
+};
+
 // Create a new note.
 export const createNote = async (noteData: NotePayload): Promise<Note> => {
   const response = await api.post<Note>("/notes/", noteData);

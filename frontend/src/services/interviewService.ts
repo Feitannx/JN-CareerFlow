@@ -48,6 +48,29 @@ export const getInterviews = async (): Promise<Interview[]> => {
   return Array.isArray(data) ? data : data.results;
 };
 
+// Get every interview, including results from subsequent pages.
+export const getAllInterviews = async (): Promise<Interview[]> => {
+  const firstResponse = await api.get<Interview[] | PaginatedInterviews>(
+    "/interviews/",
+  );
+
+  if (Array.isArray(firstResponse.data)) {
+    return firstResponse.data;
+  }
+
+  const interviews = [...firstResponse.data.results];
+  let nextPage = firstResponse.data.next;
+
+  while (nextPage) {
+    const response = await api.get<PaginatedInterviews>(nextPage);
+
+    interviews.push(...response.data.results);
+    nextPage = response.data.next;
+  }
+
+  return interviews;
+};
+
 // Create a new interview.
 export const createInterview = async (
   interviewData: InterviewData,
