@@ -1,5 +1,5 @@
-import { Menu, Bell, Search, UserRound } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Bell, Menu, Search } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
 import "../../styles/Navbar.css";
 
@@ -40,6 +40,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
 
   return (
     <header className="navbar">
+      {/* Left Section */}
       <div className="navbar-left">
         <button
           type="button"
@@ -57,6 +58,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
         </div>
       </div>
 
+      {/* Right Section */}
       <div className="navbar-right">
         <button
           type="button"
@@ -79,21 +81,20 @@ function Navbar({ onMenuClick }: NavbarProps) {
 
         <div className="navbar-divider" />
 
-        <button
-          type="button"
-          className="navbar-profile"
-          aria-label="User account"
-          title="My Account"
+        {/* CareerFlow Brand */}
+        <Link
+          to="/dashboard"
+          className="navbar-brand"
+          aria-label="JN CareerFlow home"
+          title="Go to Dashboard"
         >
-          <div className="navbar-avatar">
-            <UserRound size={20} />
-          </div>
+          <div className="navbar-brand-logo">JN</div>
 
-          <div className="navbar-profile-info">
-            <span>My Account</span>
-            <small>CareerFlow User</small>
+          <div className="navbar-brand-info">
+            <span className="navbar-brand-name">CareerFlow</span>
+            <span className="navbar-brand-tagline">YOUR CAREER COMPANION</span>
           </div>
-        </button>
+        </Link>
       </div>
     </header>
   );

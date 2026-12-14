@@ -9,20 +9,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 88px;
+  gap: 20px;
   width: 100%;
+  min-height: 88px;
   padding: 15px 36px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
 /* ========================================
-   Navbar Left
+   Left Section
 ======================================== */
 
 .navbar-left {
   display: flex;
   align-items: center;
+  flex: 1;
   min-width: 0;
   gap: 16px;
 }
@@ -35,6 +37,7 @@
   display: table;
   max-width: 100%;
   padding: 3px 9px;
+  overflow: hidden;
   border-radius: 5px;
   background: var(--color-peach);
   color: var(--color-primary);
@@ -42,7 +45,6 @@
   font-weight: 800;
   letter-spacing: -0.6px;
   line-height: 1.3;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -58,7 +60,7 @@
 }
 
 /* ========================================
-   Navbar Right
+   Right Section
 ======================================== */
 
 .navbar-right {
@@ -103,7 +105,7 @@
 
 .navbar-menu-button:focus-visible,
 .navbar-icon-button:focus-visible,
-.navbar-profile:focus-visible {
+.navbar-brand:focus-visible {
   outline: 3px solid rgba(255, 128, 93, 0.25);
   outline-offset: 3px;
 }
@@ -137,60 +139,74 @@
 
 .navbar-divider {
   width: 1px;
-  height: 36px;
+  height: 38px;
+  flex-shrink: 0;
   background: var(--color-border);
 }
 
 /* ========================================
-   Profile
+   CareerFlow Brand
 ======================================== */
 
-.navbar-profile {
+.navbar-brand {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 11px;
-  padding: 3px 0 3px 2px;
-  border: none;
+  padding: 3px 0;
   border-radius: 10px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
   transition: opacity var(--transition);
 }
 
-.navbar-profile:hover {
-  opacity: 0.8;
+.navbar-brand:hover {
+  opacity: 0.82;
 }
 
-.navbar-avatar {
+.navbar-brand-logo {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 43px;
-  height: 43px;
-  border: 1px solid rgba(48, 36, 58, 0.04);
-  border-radius: 50%;
-  background: var(--color-lavender);
-  color: var(--color-primary);
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  box-shadow: 0 4px 10px rgba(48, 36, 58, 0.13);
+  transition:
+    transform var(--transition),
+    background var(--transition);
 }
 
-.navbar-profile-info {
+.navbar-brand:hover .navbar-brand-logo {
+  transform: translateY(-2px);
+  background: var(--color-primary-hover);
+}
+
+.navbar-brand-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 90px;
+  gap: 3px;
 }
 
-.navbar-profile-info span {
+.navbar-brand-name {
   color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
 }
 
-.navbar-profile-info small {
-  color: var(--color-text-secondary);
-  font-size: 10px;
+.navbar-brand-tagline {
+  color: var(--color-text-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 /* ========================================
@@ -201,6 +217,7 @@
   .navbar {
     min-height: 76px;
     padding: 13px 20px;
+    gap: 12px;
   }
 
   .navbar-menu-button {
@@ -220,9 +237,18 @@
     gap: 10px;
   }
 
-  .navbar-profile-info,
-  .navbar-divider {
-    display: none;
+  .navbar-brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .navbar-brand-name {
+    font-size: 15px;
+  }
+
+  .navbar-brand-tagline {
+    font-size: 7px;
   }
 }
 
@@ -230,10 +256,11 @@
    Mobile
 ======================================== */
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .navbar {
     min-height: 68px;
     padding: 11px 14px;
+    gap: 8px;
   }
 
   .navbar-left {
@@ -241,8 +268,8 @@
   }
 
   .navbar-heading h1 {
-    font-size: 17px;
-    padding: 2px 7px;
+    font-size: 16px;
+    padding: 3px 7px;
   }
 
   .navbar-heading p {
@@ -260,13 +287,70 @@
     border-radius: 9px;
   }
 
-  .navbar-avatar {
-    width: 36px;
-    height: 36px;
+  .navbar-divider {
+    height: 30px;
+  }
+
+  .navbar-brand {
+    gap: 7px;
+  }
+
+  .navbar-brand-logo {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+
+  .navbar-brand-name {
+    font-size: 13px;
+  }
+
+  .navbar-brand-tagline {
+    font-size: 6px;
+    letter-spacing: 0.6px;
   }
 
   .notification-indicator {
     top: 6px;
     right: 7px;
+  }
+}
+
+/* ========================================
+   Extra Small Mobile
+======================================== */
+
+@media (max-width: 390px) {
+  .navbar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .navbar-left {
+    gap: 7px;
+  }
+
+  .navbar-right {
+    gap: 5px;
+  }
+
+  .navbar-brand-tagline {
+    display: none;
+  }
+
+  .navbar-brand-name {
+    font-size: 12px;
+  }
+
+  .navbar-menu-button,
+  .navbar-icon-button {
+    width: 33px;
+    height: 33px;
+  }
+
+  .navbar-brand-logo {
+    width: 33px;
+    height: 33px;
   }
 }

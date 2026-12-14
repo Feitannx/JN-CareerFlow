@@ -18,6 +18,23 @@ export interface AuthTokens {
   refresh: string;
 }
 
+// Authenticated user's profile
+export interface UserProfile {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  professional_title: string;
+  location: string;
+  linkedin_url: string;
+  github_url: string;
+  profile_summary: string;
+}
+
+// Editable profile fields
+export type UserProfileUpdate = Omit<UserProfile, "id" | "email">;
+
 export const registerUser = async (data: RegisterData) => {
   const response = await api.post("/accounts/register/", data);
   return response.data;
@@ -41,6 +58,21 @@ export const refreshAccessToken = async (refresh: string) => {
     "/accounts/token/refresh/",
     { refresh },
   );
+
+  return response.data;
+};
+
+// Retrieve the authenticated user's profile
+export const getUserProfile = async (): Promise<UserProfile> => {
+  const response = await api.get<UserProfile>("/accounts/profile/");
+  return response.data;
+};
+
+// Update the authenticated user's profile
+export const updateUserProfile = async (
+  data: Partial<UserProfileUpdate>,
+): Promise<UserProfile> => {
+  const response = await api.patch<UserProfile>("/accounts/profile/", data);
 
   return response.data;
 };

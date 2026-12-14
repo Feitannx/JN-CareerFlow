@@ -1,3 +1,6 @@
+/* ========================================
+   Sidebar
+======================================== */
 .sidebar {
   position: fixed;
   top: 0;
@@ -14,48 +17,13 @@
   transition: transform var(--transition);
 }
 
+/* ========================================
+   Sidebar Header
+======================================== */
 .sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px 32px;
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-primary);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.sidebar-brand-text h2 {
-  color: #ffffff;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-
-.sidebar-brand-text span {
-  display: block;
-  margin-top: 3px;
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.1px;
 }
 
 .sidebar-close {
@@ -68,6 +36,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: #ffffff;
+  cursor: pointer;
   transition: background var(--transition);
 }
 
@@ -75,8 +44,96 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
+/* ========================================
+   User Account Section
+======================================== */
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 30px;
+  padding: 12px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.sidebar-account:hover {
+  border-color: rgba(255, 128, 93, 0.4);
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
+}
+
+.sidebar-account-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-peach);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.sidebar-account-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sidebar-account-name {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-account-info small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-account-arrow {
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.5);
+  transition:
+    color var(--transition),
+    transform var(--transition);
+}
+
+.sidebar-account:hover .sidebar-account-arrow {
+  color: var(--color-accent);
+  transform: translateX(2px);
+}
+
+.sidebar-account:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   Sidebar Navigation
+======================================== */
 .sidebar-navigation {
   flex: 1;
+  min-height: 0;
 }
 
 .sidebar-section-label {
@@ -125,9 +182,15 @@
   stroke-width: 2.2;
 }
 
+/* ========================================
+   Sidebar Footer
+======================================== */
 .sidebar-footer {
+  flex-shrink: 0;
   margin-top: auto;
 }
+
+/* Career Reminder Card */
 
 .sidebar-footer-card {
   padding: 17px 15px;
@@ -163,19 +226,9 @@
   line-height: 1.5;
 }
 
-.sidebar-copyright {
-  margin-top: 20px;
-  color: rgba(255, 255, 255, 0.42);
-  font-size: 10px;
-  text-align: center;
-}
-
-/* Mobile overlay */
-.sidebar-overlay {
-  display: none;
-}
-
-/* Logout button */
+/* ========================================
+   Logout Button
+======================================== */
 .sidebar-logout-button {
   display: flex;
   align-items: center;
@@ -210,11 +263,30 @@
   outline-offset: 3px;
 }
 
-/* Mobile sidebar */
+/* ========================================
+   Copyright
+======================================== */
+.sidebar-copyright {
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  text-align: center;
+}
+
+/* ========================================
+   Mobile Overlay
+======================================== */
+.sidebar-overlay {
+  display: none;
+}
+
+/* ========================================
+   Responsive Sidebar
+======================================== */
 @media (max-width: 768px) {
   .sidebar {
-    transform: translateX(-100%);
     width: min(280px, 85vw);
+    transform: translateX(-100%);
   }
 
   .sidebar.sidebar-open {
@@ -233,5 +305,28 @@
     border: none;
     background: rgba(48, 36, 58, 0.45);
     backdrop-filter: blur(2px);
+    cursor: pointer;
+  }
+}
+
+/* ========================================
+   Small Mobile Screens
+======================================== */
+@media (max-width: 380px) {
+  .sidebar {
+    padding: 22px 16px 16px;
+  }
+
+  .sidebar-header {
+    padding-bottom: 22px;
+  }
+
+  .sidebar-account {
+    margin-bottom: 24px;
+    padding: 10px 8px;
+  }
+
+  .sidebar-footer-card {
+    padding: 14px 12px;
   }
 }

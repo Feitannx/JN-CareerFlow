@@ -1,16 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 
-import { logoutUser } from "../../services/authService";
+import {
+  getUserProfile,
+  logoutUser,
+  type UserProfile,
+} from "../../services/authService";
+
 import { ToastProvider } from "../../contexts/ToastContext.tsx";
 
 import "../../styles/AppLayout.css";
 
 function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadUserProfile = async () => {
+      try {
+        const profile = await getUserProfile();
+
+        if (isMounted) {
+          setUserProfile(profile);
+        }
+      } catch (error) {
+        console.error("Unable to load user profile:", error);
+      }
+    };
+
+    loadUserProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const openSidebar = () => {
     setIsSidebarOpen(true);
@@ -31,6 +59,7 @@ function AppLayout() {
           isOpen={isSidebarOpen}
           onClose={closeSidebar}
           onLogout={handleLogout}
+          userProfile={userProfile}
         />
 
         <div className="app-main">

@@ -4,10 +4,12 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   StickyNote,
-  UserRound,
   X,
   LogOut,
+  ChevronRight,
 } from "lucide-react";
+
+import type { UserProfile } from "../../services/authService";
 
 import "../../styles/Sidebar.css";
 
@@ -15,6 +17,7 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   onLogout: () => void;
+  userProfile: UserProfile | null;
 }
 
 const navigationItems = [
@@ -22,10 +25,23 @@ const navigationItems = [
   { label: "Applications", path: "/applications", icon: BriefcaseBusiness },
   { label: "Interviews", path: "/interviews", icon: CalendarDays },
   { label: "Notes", path: "/notes", icon: StickyNote },
-  { label: "Profile", path: "/profile", icon: UserRound },
 ];
 
-function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
+function Sidebar({ isOpen, onClose, onLogout, userProfile }: SidebarProps) {
+  const firstName = userProfile?.first_name?.trim() || "";
+  const lastName = userProfile?.last_name?.trim() || "";
+
+  const fullName =
+    `${firstName} ${lastName}`.trim() ||
+    userProfile?.email ||
+    "CareerFlow User";
+
+  const professionalTitle =
+    userProfile?.professional_title?.trim() || "Complete your profile";
+
+  const initials =
+    `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || "U";
+
   return (
     <>
       {isOpen && (
@@ -37,15 +53,8 @@ function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
       )}
 
       <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
+        {/* Sidebar Header */}
         <div className="sidebar-header">
-          <div className="sidebar-brand">
-            <div className="sidebar-logo">JN</div>
-            <div className="sidebar-brand-text">
-              <h2>CareerFlow</h2>
-              <span>YOUR CAREER COMPANION</span>
-            </div>
-          </div>
-
           <button
             className="sidebar-close"
             onClick={onClose}
@@ -55,6 +64,27 @@ function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
           </button>
         </div>
 
+        {/* User Account */}
+        <NavLink
+          to="/profile"
+          className="sidebar-account"
+          onClick={onClose}
+          aria-label="View your profile"
+        >
+          <div className="sidebar-account-avatar">{initials}</div>
+
+          <div className="sidebar-account-info">
+            <span className="sidebar-account-name" title={fullName}>
+              {fullName}
+            </span>
+
+            <small title={professionalTitle}>{professionalTitle}</small>
+          </div>
+
+          <ChevronRight className="sidebar-account-arrow" size={17} />
+        </NavLink>
+
+        {/* Navigation */}
         <div className="sidebar-navigation">
           <p className="sidebar-section-label">MENU</p>
 
@@ -80,10 +110,13 @@ function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
           </nav>
         </div>
 
+        {/* Sidebar Footer */}
         <div className="sidebar-footer">
           <div className="sidebar-footer-card">
             <div className="sidebar-footer-icon">✦</div>
+
             <p>Stay focused on your next opportunity.</p>
+
             <span>One step closer to your career goals.</span>
           </div>
 

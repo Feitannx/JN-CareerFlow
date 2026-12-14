@@ -11,6 +11,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ApplicationPage from "./pages/ApplicationPage";
 import InterviewPage from "./pages/InterviewPage";
 import NotesPage from "./pages/NotesPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -31,7 +32,7 @@ function App() {
           <Route path="/applications" element={<ApplicationPage />} />
           <Route path="/interviews" element={<InterviewPage />} />
           <Route path="/notes" element={<NotesPage />} />
-          <Route path="/profile" element={<div>Profile Page</div>} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 
