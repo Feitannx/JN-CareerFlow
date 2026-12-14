@@ -27,11 +27,11 @@
   gap: 16px;
 }
 
-.navbar-heading {
+.navbar-page-info {
   min-width: 0;
 }
 
-.navbar-heading h1 {
+.navbar-page-info h1 {
   display: table;
   max-width: 100%;
   padding: 3px 9px;
@@ -47,7 +47,7 @@
   white-space: nowrap;
 }
 
-.navbar-heading p {
+.navbar-page-info p {
   overflow: hidden;
   margin-top: 5px;
   color: var(--color-text-secondary);
@@ -68,16 +68,16 @@
 }
 
 /* ========================================
-   Navbar Buttons
+   Shared Navbar Buttons
 ======================================== */
 .navbar-menu-button,
-.navbar-icon-button {
+.navbar-search-button,
+.navbar-notification-button {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 42px;
   height: 42px;
   border: 1px solid var(--color-border);
   border-radius: 11px;
@@ -88,11 +88,19 @@
     background var(--transition),
     border-color var(--transition),
     color var(--transition),
-    transform var(--transition);
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.navbar-menu-button,
+.navbar-notification-button {
+  width: 42px;
 }
 
 .navbar-menu-button:hover,
-.navbar-icon-button:hover {
+.navbar-search-button:hover,
+.navbar-notification-button:hover,
+.navbar-notification-button.active {
   transform: translateY(-1px);
   border-color: var(--color-accent);
   background: var(--color-peach);
@@ -100,7 +108,8 @@
 }
 
 .navbar-menu-button:focus-visible,
-.navbar-icon-button:focus-visible,
+.navbar-search-button:focus-visible,
+.navbar-notification-button:focus-visible,
 .navbar-brand:focus-visible {
   outline: 3px solid rgba(255, 128, 93, 0.25);
   outline-offset: 3px;
@@ -111,21 +120,71 @@
 }
 
 /* ========================================
-   Notifications
+   Search Button
 ======================================== */
-.notification-button {
-  position: relative;
+.navbar-search-button {
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 190px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.notification-indicator {
+.navbar-search-button span {
+  flex: 1;
+  text-align: left;
+}
+
+.navbar-search-button kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 43px;
+  height: 23px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ========================================
+   Notifications
+======================================== */
+.navbar-notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-notification-button {
+  background: var(--color-surface);
+}
+
+.notification-badge {
   position: absolute;
-  top: 8px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--color-surface);
-  border-radius: 50%;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 2px solid var(--color-surface);
+  border-radius: 20px;
   background: var(--color-accent);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(48, 36, 58, 0.12);
 }
 
 /* ========================================
@@ -156,7 +215,7 @@
   opacity: 0.82;
 }
 
-.navbar-brand-logo {
+.navbar-brand-initials {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -175,18 +234,18 @@
     background var(--transition);
 }
 
-.navbar-brand:hover .navbar-brand-logo {
+.navbar-brand:hover .navbar-brand-initials {
   transform: translateY(-2px);
   background: var(--color-primary-hover);
 }
 
-.navbar-brand-info {
+.navbar-brand-text {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.navbar-brand-name {
+.navbar-brand-text strong {
   color: var(--color-primary);
   font-size: 17px;
   font-weight: 900;
@@ -194,7 +253,7 @@
   line-height: 1.2;
 }
 
-.navbar-brand-tagline {
+.navbar-brand-text span {
   color: var(--color-text-muted);
   font-size: 8px;
   font-weight: 800;
@@ -216,12 +275,12 @@
     display: flex;
   }
 
-  .navbar-heading h1 {
+  .navbar-page-info h1 {
     font-size: 19px;
     padding: 3px 8px;
   }
 
-  .navbar-heading p {
+  .navbar-page-info p {
     font-size: 11px;
   }
 
@@ -229,17 +288,29 @@
     gap: 10px;
   }
 
-  .navbar-brand-logo {
+  .navbar-search-button {
+    min-width: 42px;
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .navbar-search-button span,
+  .navbar-search-button kbd {
+    display: none;
+  }
+
+  .navbar-brand-initials {
     width: 40px;
     height: 40px;
     border-radius: 11px;
   }
 
-  .navbar-brand-name {
+  .navbar-brand-text strong {
     font-size: 15px;
   }
 
-  .navbar-brand-tagline {
+  .navbar-brand-text span {
     font-size: 7px;
   }
 }
@@ -258,12 +329,12 @@
     gap: 10px;
   }
 
-  .navbar-heading h1 {
+  .navbar-page-info h1 {
     font-size: 16px;
     padding: 3px 7px;
   }
 
-  .navbar-heading p {
+  .navbar-page-info p {
     display: none;
   }
 
@@ -272,7 +343,8 @@
   }
 
   .navbar-menu-button,
-  .navbar-icon-button {
+  .navbar-search-button,
+  .navbar-notification-button {
     width: 36px;
     height: 36px;
     border-radius: 9px;
@@ -286,25 +358,28 @@
     gap: 7px;
   }
 
-  .navbar-brand-logo {
+  .navbar-brand-initials {
     width: 35px;
     height: 35px;
     border-radius: 9px;
     font-size: 12px;
   }
 
-  .navbar-brand-name {
+  .navbar-brand-text strong {
     font-size: 13px;
   }
 
-  .navbar-brand-tagline {
+  .navbar-brand-text span {
     font-size: 6px;
     letter-spacing: 0.6px;
   }
 
-  .notification-indicator {
-    top: 6px;
-    right: 7px;
+  .notification-badge {
+    top: -5px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 8px;
   }
 }
 
@@ -325,22 +400,37 @@
     gap: 5px;
   }
 
-  .navbar-brand-tagline {
+  .navbar-brand-text span {
     display: none;
   }
 
-  .navbar-brand-name {
+  .navbar-brand-text strong {
     font-size: 12px;
   }
 
   .navbar-menu-button,
-  .navbar-icon-button {
+  .navbar-search-button,
+  .navbar-notification-button {
     width: 33px;
     height: 33px;
   }
 
-  .navbar-brand-logo {
+  .navbar-brand-initials {
     width: 33px;
     height: 33px;
+  }
+}
+
+/* ========================================
+   Reduced Motion
+======================================== */
+@media (prefers-reduced-motion: reduce) {
+  .navbar *,
+  .navbar *::before,
+  .navbar *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

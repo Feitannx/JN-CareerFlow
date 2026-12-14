@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "job_interviews.apps.JobInterviewsConfig",
     "notes.apps.NotesConfig",
     "dashboard.apps.DashboardConfig",
+    "notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [

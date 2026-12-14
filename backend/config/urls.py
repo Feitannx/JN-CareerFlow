@@ -12,4 +12,5 @@ urlpatterns = [
     path("api/interviews/", include("job_interviews.urls")),
     path("api/notes/", include("notes.urls")),
     path("api/dashboard/", include("dashboard.urls")),
+    path("api/notifications/", include("notifications.urls")),
 ]

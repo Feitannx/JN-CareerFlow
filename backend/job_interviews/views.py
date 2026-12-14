@@ -1,8 +1,12 @@
 
 from django.db import transaction
+
 from rest_framework import generics, permissions
 
 from applications.models import JobApplication
+from notifications.models import Notification
+from notifications.utils import create_notification
+
 from .models import Interview
 from .serializers import InterviewSerializer
 
@@ -29,7 +33,6 @@ def sync_application_interview_status(application_id):
 
     if has_scheduled_interviews:
         if application.status != JobApplication.Status.INTERVIEW:
-            # Preserve the original status if it has not been saved yet.
             if application.status_before_interview is None:
                 application.status_before_interview = application.status
 
@@ -45,7 +48,6 @@ def sync_application_interview_status(application_id):
 
     else:
         if application.status == JobApplication.Status.INTERVIEW:
-            # Restore the previous status.
             application.status = (
                 application.status_before_interview
                 or JobApplication.Status.APPLIED
@@ -62,8 +64,6 @@ def sync_application_interview_status(application_id):
             )
 
         elif application.status_before_interview is not None:
-            # Avoid keeping an outdated saved status if the application
-            # was manually changed to another status.
             application.status_before_interview = None
 
             application.save(
@@ -72,6 +72,115 @@ def sync_application_interview_status(application_id):
                     "updated_at"
                 ]
             )
+
+
+def get_interview_schedule(interview):
+    """
+    Format the interview date and time for notification messages.
+    """
+
+    schedule = interview.scheduled_date.strftime("%B %d, %Y")
+
+    if interview.scheduled_time:
+        schedule += f" at {interview.scheduled_time.strftime('%I:%M %p')}"
+
+    return schedule
+
+
+def notify_interview_created(interview):
+    """
+    Create a notification when an interview is scheduled.
+    """
+
+    application = interview.job_application
+    schedule = get_interview_schedule(interview)
+
+    create_notification(
+        user=interview.user,
+        title="Interview Scheduled",
+        message=(
+            f"Your {interview.get_interview_type_display().lower()} "
+            f"with {application.company_name} for "
+            f"{application.job_title} is scheduled for {schedule}."
+        ),
+        notification_type=Notification.NotificationType.INTERVIEW_UPDATE,
+        related_application=application,
+        related_interview=interview,
+    )
+
+
+def notify_interview_updated(interview, old_status, old_date, old_time):
+    """
+    Create notifications for meaningful interview updates.
+    """
+
+    application = interview.job_application
+    company_name = application.company_name
+    job_title = application.job_title
+
+    # Handle interview status changes first.
+    if old_status != interview.status:
+
+        if interview.status == Interview.Status.CANCELLED:
+            title = "Interview Cancelled"
+            message = (
+                f"Your interview with {company_name} for "
+                f"{job_title} has been cancelled."
+            )
+
+        elif interview.status == Interview.Status.COMPLETED:
+            title = "Interview Completed"
+            message = (
+                f"Your interview with {company_name} for "
+                f"{job_title} has been marked as completed."
+            )
+
+        elif interview.status == Interview.Status.SCHEDULED:
+            title = "Interview Scheduled"
+            schedule = get_interview_schedule(interview)
+
+            message = (
+                f"Your interview with {company_name} for "
+                f"{job_title} is scheduled for {schedule}."
+            )
+
+        else:
+            return
+
+        create_notification(
+            user=interview.user,
+            title=title,
+            message=message,
+            notification_type=Notification.NotificationType.INTERVIEW_UPDATE,
+            related_application=application,
+            related_interview=interview,
+        )
+
+        return
+
+    # Notify only when the schedule changes while still scheduled.
+    schedule_changed = (
+        old_date != interview.scheduled_date
+        or old_time != interview.scheduled_time
+    )
+
+    if (
+        schedule_changed
+        and interview.status == Interview.Status.SCHEDULED
+    ):
+        schedule = get_interview_schedule(interview)
+
+        create_notification(
+            user=interview.user,
+            title="Interview Rescheduled",
+            message=(
+                f"Your interview with {company_name} for "
+                f"{job_title} has been rescheduled to {schedule}."
+            ),
+            notification_type=Notification.NotificationType.INTERVIEW_UPDATE,
+            related_application=application,
+            related_interview=interview,
+        )
 
 
 class InterviewListCreateView(generics.ListCreateAPIView):
@@ -92,6 +201,8 @@ class InterviewListCreateView(generics.ListCreateAPIView):
             interview.job_application_id
         )
 
+        notify_interview_created(interview)
+
 
 class InterviewDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = InterviewSerializer
@@ -108,6 +219,9 @@ class InterviewDetailView(generics.RetrieveUpdateDestroyAPIView):
         interview = serializer.instance
 
         old_application_id = interview.job_application_id
+        old_status = interview.status
+        old_date = interview.scheduled_date
+        old_time = interview.scheduled_time
 
         new_application = serializer.validated_data.get(
             "job_application",
@@ -135,6 +249,13 @@ class InterviewDetailView(generics.RetrieveUpdateDestroyAPIView):
         # Synchronize the new application if the interview was moved.
         if new_application_id != old_application_id:
             sync_application_interview_status(new_application_id)
+
+        notify_interview_updated(
+            updated_interview,
+            old_status,
+            old_date,
+            old_time,
+        )
 
     @transaction.atomic
     def perform_destroy(self, instance):
