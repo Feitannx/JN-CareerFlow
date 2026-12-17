@@ -1,0 +1,175 @@
+.logout-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 27, 39, 0.55);
+  backdrop-filter: blur(4px);
+  animation: logoutOverlayFade 0.2s ease;
+}
+
+.logout-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #eae4e9;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(48, 36, 58, 0.2);
+  text-align: center;
+  animation: logoutModalEnter 0.25s ease;
+}
+
+.logout-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #786f7d;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.logout-modal-close:hover:not(:disabled) {
+  background: #faf7f2;
+  color: #30243a;
+}
+
+.logout-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  border-radius: 20px;
+  background: #ffe9df;
+  color: #ff805d;
+}
+
+.logout-modal h2 {
+  margin: 0 0 12px;
+  color: #30243a;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.logout-modal p {
+  margin: 0 auto;
+  max-width: 320px;
+  color: #786f7d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.logout-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.logout-modal-actions button {
+  flex: 1;
+  min-height: 45px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.logout-modal-cancel {
+  border: 1px solid #eae4e9;
+  background: #ffffff;
+  color: #786f7d;
+}
+
+.logout-modal-cancel:hover:not(:disabled) {
+  background: #faf7f2;
+  color: #30243a;
+}
+
+.logout-modal-confirm {
+  border: 1px solid #30243a;
+  background: #30243a;
+  color: #ffffff;
+}
+
+.logout-modal-confirm:hover:not(:disabled) {
+  background: #443451;
+  transform: translateY(-1px);
+}
+
+.logout-modal-actions button:disabled,
+.logout-modal-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes logoutOverlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes logoutModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .logout-modal {
+    padding: 28px 22px;
+  }
+
+  .logout-modal h2 {
+    font-size: 19px;
+  }
+
+  .logout-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .logout-modal-actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-modal-overlay,
+  .logout-modal {
+    animation: none;
+  }
+
+  .logout-modal-actions button {
+    transition: none;
+  }
+}

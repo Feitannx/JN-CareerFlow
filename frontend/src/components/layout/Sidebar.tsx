@@ -7,6 +7,7 @@ import {
   X,
   LogOut,
   ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
 
 import type { UserProfile } from "../../services/authService";
@@ -124,6 +125,16 @@ function Sidebar({ isOpen, onClose, onLogout, userProfile }: SidebarProps) {
             <LogOut size={18} />
             <span>Log Out</span>
           </button>
+
+          {/* Privacy Policy Link */}
+          <NavLink
+            to="/privacy-policy"
+            className="sidebar-privacy-link"
+            onClick={onClose}
+          >
+            <ShieldCheck size={15} />
+            <span>Privacy Policy</span>
+          </NavLink>
 
           <p className="sidebar-copyright">
             © {new Date().getFullYear()} JN CareerFlow

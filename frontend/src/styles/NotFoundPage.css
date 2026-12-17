@@ -1,0 +1,333 @@
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #faf7f2;
+  color: #30243a;
+  overflow: hidden;
+}
+
+.not-found-header {
+  display: flex;
+  align-items: center;
+  padding: 26px 7%;
+}
+
+.not-found-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #30243a;
+  font-size: 20px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.not-found-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: #30243a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.not-found-content {
+  flex: 1;
+  width: min(1050px, 90%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 75px;
+  padding: 55px 0 85px;
+}
+
+.not-found-illustration {
+  position: relative;
+  width: 390px;
+  height: 350px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.not-found-circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.not-found-circle-one {
+  width: 310px;
+  height: 310px;
+  background: #ffe9df;
+}
+
+.not-found-circle-two {
+  width: 225px;
+  height: 225px;
+  background: #dcd0e8;
+  opacity: 0.75;
+}
+
+.not-found-icon-card {
+  position: relative;
+  z-index: 2;
+  width: 145px;
+  height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #eae4e9;
+  border-radius: 35px;
+  color: #30243a;
+  box-shadow: 0 15px 45px rgba(48, 36, 58, 0.12);
+  transform: rotate(-8deg);
+}
+
+.not-found-number {
+  position: absolute;
+  z-index: 3;
+  bottom: 15px;
+  right: 5px;
+  color: #ff805d;
+  font-size: 85px;
+  font-weight: 850;
+  letter-spacing: -8px;
+  line-height: 1;
+}
+
+.not-found-decoration {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  color: #ff805d;
+  font-size: 43px;
+}
+
+.not-found-text {
+  max-width: 460px;
+}
+
+.not-found-eyebrow {
+  display: inline-block;
+  margin-bottom: 17px;
+  color: #ff805d;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+
+.not-found-text h1 {
+  margin: 0 0 18px;
+  color: #30243a;
+  font-size: clamp(42px, 5vw, 60px);
+  font-weight: 800;
+  letter-spacing: -2.5px;
+  line-height: 1.1;
+}
+
+.not-found-text h1 span {
+  color: #ff805d;
+}
+
+.not-found-text > p {
+  max-width: 420px;
+  margin: 0;
+  color: #786f7d;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.not-found-primary-button,
+.not-found-secondary-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 19px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.not-found-primary-button {
+  background: #30243a;
+  color: #ffffff;
+  border: 1px solid #30243a;
+}
+
+.not-found-primary-button:hover {
+  background: #443451;
+  border-color: #443451;
+  transform: translateY(-2px);
+}
+
+.not-found-secondary-button {
+  background: #ffffff;
+  color: #30243a;
+  border: 1px solid #eae4e9;
+}
+
+.not-found-secondary-button:hover {
+  border-color: #ff805d;
+  color: #ff805d;
+}
+
+.not-found-help {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 35px;
+  color: #a49ba8;
+  font-size: 12px;
+}
+
+.not-found-help svg {
+  flex-shrink: 0;
+  color: #ff805d;
+}
+
+.not-found-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 7%;
+  border-top: 1px solid #eae4e9;
+  color: #a49ba8;
+  font-size: 12px;
+}
+
+.not-found-footer a {
+  color: #786f7d;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.not-found-footer a:hover {
+  color: #ff805d;
+}
+
+@media (max-width: 850px) {
+  .not-found-content {
+    flex-direction: column;
+    gap: 30px;
+    text-align: center;
+    padding: 35px 0 60px;
+  }
+
+  .not-found-illustration {
+    width: min(350px, 90vw);
+    height: 290px;
+  }
+
+  .not-found-circle-one {
+    width: 260px;
+    height: 260px;
+  }
+
+  .not-found-circle-two {
+    width: 190px;
+    height: 190px;
+  }
+
+  .not-found-icon-card {
+    width: 120px;
+    height: 120px;
+  }
+
+  .not-found-icon-card svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .not-found-number {
+    font-size: 70px;
+  }
+
+  .not-found-text > p {
+    margin: 0 auto;
+  }
+
+  .not-found-actions,
+  .not-found-help {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .not-found-header {
+    padding: 20px 5%;
+  }
+
+  .not-found-content {
+    width: 90%;
+    padding-top: 20px;
+  }
+
+  .not-found-illustration {
+    height: 250px;
+  }
+
+  .not-found-circle-one {
+    width: 220px;
+    height: 220px;
+  }
+
+  .not-found-circle-two {
+    width: 165px;
+    height: 165px;
+  }
+
+  .not-found-icon-card {
+    width: 105px;
+    height: 105px;
+  }
+
+  .not-found-number {
+    font-size: 58px;
+    right: 10px;
+  }
+
+  .not-found-text h1 {
+    font-size: 43px;
+  }
+
+  .not-found-text > p {
+    font-size: 14px;
+  }
+
+  .not-found-actions {
+    flex-direction: column;
+  }
+
+  .not-found-primary-button,
+  .not-found-secondary-button {
+    width: 100%;
+  }
+
+  .not-found-footer {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+}

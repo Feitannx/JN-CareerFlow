@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import ResendVerificationPage from "./pages/ResendVerificationPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./components/layout/AppLayout";
@@ -12,6 +13,7 @@ import ApplicationPage from "./pages/ApplicationPage";
 import InterviewPage from "./pages/InterviewPage";
 import NotesPage from "./pages/NotesPage";
 import ProfilePage from "./pages/ProfilePage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
@@ -19,11 +21,12 @@ function App() {
       {/* Default route */}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      {/* Authentication pages */}
+      {/* Public pages */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/resend-verification" element={<ResendVerificationPage />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
 
       {/* Protected application pages */}
       <Route element={<ProtectedRoute />}>
@@ -36,8 +39,8 @@ function App() {
         </Route>
       </Route>
 
-      {/* Unknown routes */}
-      <Route path="*" element={<div>404 - Page Not Found</div>} />
+      {/* 404 Page */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

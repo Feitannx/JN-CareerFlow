@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import LogoutConfirmationModal from "./LogoutConfirmationModal";
 
 import {
   getUserProfile,
@@ -17,6 +18,9 @@ import "../../styles/AppLayout.css";
 function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -48,9 +52,33 @@ function AppLayout() {
     setIsSidebarOpen(false);
   };
 
-  const handleLogout = async () => {
-    await logoutUser();
+  const openLogoutConfirmation = () => {
+    console.log("Logout button clicked");
+
+    setIsSidebarOpen(false);
+    setIsLogoutModalOpen(true);
   };
+
+  const closeLogoutConfirmation = () => {
+    if (!isLoggingOut) {
+      setIsLogoutModalOpen(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    try {
+      setIsLoggingOut(true);
+
+      await logoutUser();
+    } catch (error) {
+      console.error("Unable to log out:", error);
+      setIsLoggingOut(false);
+    }
+  };
+
+  console.log("Logout modal open:", isLogoutModalOpen);
 
   return (
     <ToastProvider>
@@ -58,7 +86,7 @@ function AppLayout() {
         <Sidebar
           isOpen={isSidebarOpen}
           onClose={closeSidebar}
-          onLogout={handleLogout}
+          onLogout={openLogoutConfirmation}
           userProfile={userProfile}
         />
 
@@ -70,6 +98,13 @@ function AppLayout() {
           </main>
         </div>
       </div>
+
+      <LogoutConfirmationModal
+        isOpen={isLogoutModalOpen}
+        isLoggingOut={isLoggingOut}
+        onCancel={closeLogoutConfirmation}
+        onConfirm={handleLogout}
+      />
     </ToastProvider>
   );
 }
